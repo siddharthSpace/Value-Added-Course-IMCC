@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secure Login</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      background: #f4f6f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .card {
+      background: #fff;
+      padding: 2rem;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      width: 320px;
+    }
+    h2 { margin-top: 0; text-align: center; }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      box-sizing: border-box;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    button {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn-login { background: #2563eb; color: white; }
+    .btn-register { background: #e5e7eb; color: #111; }
+    #output {
+      margin-top: 14px;
+      font-size: 0.9rem;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Account Login</h2>
+    <input type="text" id="username" placeholder="Username" required />
+    <input type="password" id="password" placeholder="Password" required />
+    <div class="btn-group">
+      <button class="btn-login" onclick="submitAuth('/login')">Login</button>
+      <button class="btn-register" onclick="submitAuth('/register')">Register</button>
+    </div>
+    <div id="output"></div>
+  </div>
+
+  <script>
+    const API_URL = "http://127.0.0.1:8000";
+
+    async function submitAuth(endpoint) {
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+      const output = document.getElementById("output");
+
+      if (!username || !password) {
+        output.style.color = "red";
+        output.textContent = "Please fill in both fields.";
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_URL}${endpoint}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          output.style.color = "red";
+          output.textContent = data.detail || "Something went wrong";
+        } else {
+          output.style.color = "green";
+          output.textContent = data.stored_hash
+            ? `${data.message}\nHash: ${data.stored_hash}`
+            : data.message;
+        }
+      } catch (err) {
+        output.style.color = "red";
+        output.textContent = "Cannot connect to backend server.";
+      }
+    }
+  </script>
+</body>
+</html>
